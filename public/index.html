@@ -5474,11 +5474,11 @@ document.getElementById('btn-logo-home').addEventListener('click', triggerWebBac
             body: JSON.stringify({ pin: adminPin, data: payload })
           });
           if (res.ok) {
-            showCmsToast('✅ Perubahan berhasil disimpan ke Database Netlify!');
+            showCmsToast('✅ Perubahan berhasil disimpan!!!');
           } else if (res.status === 401) {
             showCmsToast('❌ PIN Admin salah! Perubahan hanya tersimpan lokal.');
           } else {
-            showCmsToast('ℹ️ Tersimpan di browser lokal (backend Netlify belum aktif).');
+            showCmsToast('ℹ️ Tersimpan di browser lokal!?');
           }
         } catch (err) {
           showCmsToast('ℹ️ Tersimpan di browser lokal (mode preview).');
