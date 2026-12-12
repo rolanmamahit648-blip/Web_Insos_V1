@@ -1,7 +1,6 @@
 // Cloudflare Worker: melayani /api/cms (R2) dan file statis dari folder public/
 //   BUCKET         : R2 binding (diatur di wrangler.jsonc)
 //   ADMIN_PIN      : secret, diisi di dashboard
-//   LEGACY_CMS_URL : (opsional, sekali pakai) URL /api/cms situs Netlify lama
 
 const DATA_KEY = "insos-cms/site-content.json";
 
@@ -33,19 +32,6 @@ function isSameOrigin(request) {
   }
 }
 
-// ---- MIGRASI SEKALI JALAN (hapus setelah data pindah) ----
-async function legacyData(env) {
-  if (!env.LEGACY_CMS_URL) return null;
-  try {
-    const res = await fetch(env.LEGACY_CMS_URL, { headers: { "Cache-Control": "no-store" } });
-    const body = await res.json();
-    return body?.data || null;
-  } catch {
-    return null;
-  }
-}
-// ----------------------------------------------------------
-
 async function handleCms(request, env) {
   if (!env.BUCKET) {
     return json({ ok: false, error: "R2 binding 'BUCKET' belum dipasang" }, 500);
@@ -54,16 +40,8 @@ async function handleCms(request, env) {
   if (request.method === "GET") {
     try {
       const obj = await env.BUCKET.get(DATA_KEY);
-      let data = obj ? await obj.json() : null;
-      if (!data) {
-        data = await legacyData(env);
-        if (data) {
-          await env.BUCKET.put(DATA_KEY, JSON.stringify(data), {
-            httpMetadata: { contentType: "application/json" },
-          });
-        }
-      }
-      return json({ ok: true, data: data || null });
+      const data = obj ? await obj.json() : null;
+      return json({ ok: true, data });
     } catch (err) {
       return json({ ok: false, error: err.message }, 500);
     }
